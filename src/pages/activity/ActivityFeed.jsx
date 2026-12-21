@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import EventRow from './EventRow'
 import EmptyState from '../../components/EmptyState'
 import { TableSkeleton } from '../../components/Skeleton'
@@ -16,15 +16,17 @@ export default function ActivityFeed({ events, compact, loading, type, onTypeCha
   }, [query])
 
   const needle = appliedQuery.trim().toLowerCase()
-  const filtered = events.filter((event) => {
-    if (type !== 'all' && event.type !== type) return false
-    if (!needle) return true
-    return (
-      event.message.toLowerCase().includes(needle) ||
-      event.actor.toLowerCase().includes(needle) ||
-      event.target.toLowerCase().includes(needle)
-    )
-  })
+  const filtered = useMemo(() => {
+    return events.filter((event) => {
+      if (type !== 'all' && event.type !== type) return false
+      if (!needle) return true
+      return (
+        event.message.toLowerCase().includes(needle) ||
+        event.actor.toLowerCase().includes(needle) ||
+        event.target.toLowerCase().includes(needle)
+      )
+    })
+  }, [events, type, needle])
 
   let content
   if (loading) {
